@@ -960,6 +960,12 @@ function tekenBeheer(){
       (s.naam === data.ik.naam ? '' : '<button class="knop gevaar klein" data-spelerweg="' + esc(s.id) + '">Verwijder</button>') + '</div>';
   }).join('') + '</section>';
 
+  // 8. Opnieuw beginnen
+  html += '<section class="kaart"><h2>Opnieuw beginnen</h2><div class="zacht klein">Wist alle voorspellingen en extra\'s, zodat iedereen weer op 0 punten staat. ' +
+    'Spelers, programma en uitslagen blijven staan. Er komt eerst een kopie in de sheet (tabblad "Archief …").</div>' +
+    '<label class="veld">Typ RESET om te bevestigen<input id="bResetTekst" autocomplete="off" autocapitalize="characters" placeholder="RESET"></label>' +
+    '<div class="knoppenrij"><button class="knop gevaar" id="bReset" disabled>Alles op 0 zetten</button></div></section>';
+
   $app.innerHTML = html;
   koppelBeheer();
 }
@@ -993,6 +999,18 @@ function bezig(knop, p){
 
 function koppelBeheer(){
   var $ = function(id){ return document.getElementById(id); };
+  // opnieuw beginnen
+  var rt = $('bResetTekst'), rk = $('bReset');
+  if (rt && rk) {
+    rt.oninput = function(){ rk.disabled = rt.value.trim().toUpperCase() !== 'RESET'; };
+    rk.onclick = function(){
+      if (rk.disabled) return;
+      bezig(rk, call('api_reset', token, rt.value).then(function(r){
+        uitslagConcept = {}; extraConcept = {}; standConcept = {};
+        return herlaadBeheer('Klaar: ' + plural(r.voorspellingen, 'voorspelling', 'voorspellingen') + ' en ' + plural(r.extra, 'extra', "extra's") + ' gewist. Iedereen staat op 0.');
+      }));
+    };
+  }
   // uitslagen: zie het klik-afvanger bij uitslagenSectie
   // concept-weekend
   Array.prototype.forEach.call(document.querySelectorAll('.wrij[data-i] select, .wrij[data-i] input'), function(el){
